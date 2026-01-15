@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TraficOpt": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

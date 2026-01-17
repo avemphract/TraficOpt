@@ -6,11 +6,25 @@ public class Path
 
     public int Id { get; } = IdGenerator++;
     public required List<GridNode> Nodes { get; init; }
-    public required Dictionary<int,TraficLight> TraficLights { get; init; }
+    public required Dictionary<int,TraficLight> TraficLights 
+    { 
+        get => _traficLights;
+        init
+        {
+            _traficLights = value; 
+            foreach (var item in _traficLights)
+            {
+                item.Value.Path = this;
+            }
+        } 
+    }
+
     public List<Vehicle> Vehicles { get; }
 
     public GridNode StartNode { get => Nodes.First(); }
     public GridNode EndNode { get => Nodes.Last(); }
+
+    private Dictionary<int, TraficLight> _traficLights;
 
     public Path()
     {

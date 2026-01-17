@@ -7,6 +7,10 @@ public class CrossroadMap : SimulationEngine
     private Path verticalPath;
     private Path horizontalPath;
 
+    public override string GetCurrentState(Switcher switcher)
+    {
+        throw new NotImplementedException();
+    }
 
     protected override void InitializeEnvironment()
     {
@@ -68,4 +72,6 @@ public class CrossroadMap : SimulationEngine
         Switchers.Add(new Switcher { TraficLight1 = horizontalLight, TraficLight2 = verticalLight });
 
     }
+
+
 }

@@ -12,8 +12,7 @@ public abstract class SimulationEngine
 
 
     private Random _random = new Random();
-    private const int MaxStepsPerEpisode = 1000;
-    private const float DeltaTime = 0.5f; // Simulation step size
+    private const float DeltaTime = 0.5f;
 
     public SimulationEngine()
     {
@@ -41,34 +40,11 @@ public abstract class SimulationEngine
         }
         return -stoppedCount;
     }
-    /*
-    public void RunEpisode()
-    {
-        // Reset Environment
-        Vehicles.Clear();
-        // Reset Lights: Horizontal Green, Vertical Red
-        TrafficLights[0].State = LightState.Green; 
-        TrafficLights[1].State = LightState.Red;
-        
-        // Episode Loop
-        for (int step = 0; step < MaxStepsPerEpisode; step++)
-        {
-            Step();
-        }
 
-        // End of Episode - Train Agent
-        Agent.EndEpisodeAndTrain();
-    }*/
-
-    public string GetCurrentState()
-    {
-        return string.Empty;
-    }
+    public abstract string GetCurrentState(Switcher switcher);
 
     private void SpawnRandomVehicle()
     {
-
-
         foreach (var path in Paths)
         {
             if(_random.NextDouble() < 0.5)
@@ -91,7 +67,6 @@ public abstract class SimulationEngine
 
     private void UpdateVehicles()
     {
-
         foreach (Vehicle v in Vehicles)
         {
             if (v.Path == null)

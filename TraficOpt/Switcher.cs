@@ -3,6 +3,7 @@
 public class Switcher
 {
     public required TraficLight TraficLight1 { get; set; }
+    
     public required TraficLight TraficLight2 { get; set; }
 
 

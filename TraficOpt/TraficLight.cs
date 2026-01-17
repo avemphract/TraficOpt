@@ -10,6 +10,7 @@ public enum LightState
 public class TraficLight
 {
     private static int NEXT_ID = 0;
+    public Path Path { get; set; }
     public required GridNode Location { get; set; }
     public required int Position { get; set; }
     public LightState State { get; set; }

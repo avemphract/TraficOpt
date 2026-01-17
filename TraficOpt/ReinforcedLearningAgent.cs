@@ -5,13 +5,7 @@ public class ReinforcedLearningAgent
     public required List<Switcher> Switchers { get; set; }
 
     // Q-Learning / MC Data
-    private Dictionary<string, double[]> _qTable = new();
-    private Random _random = new Random();
-    
-    // State & Decision tracking
-    public int CurrentAction { get; private set; } = 0; // 0: Keep, 1: Switch
-    public bool ActionChanged { get; set; } = false;
-    public LightState CurrentLightState { get; set; } // Input from Environment
+    private Dictionary<Switcher, Dictionary<string, double[]>> _qTable = new();
 
     // Hyperparameters
     private double _epsilon = 1.0; 
@@ -75,11 +69,15 @@ public class ReinforcedLearningAgent
         _lastAction = action;
     }
 
-    public int GetAction(string state)
+    public int GetAction(Switcher switcher, string state)
     {
-        if (!_qTable.ContainsKey(state))
+        if (!_qTable.ContainsKey(switcher))
         {
-            _qTable[state] = new double[actionCount];
+            _qTable[switcher] = new Dictionary<string, double[]>();
+        }
+        if (!_qTable[switcher].ContainsKey(state))
+        {
+            _qTable[switcher][state] = new double[actionCount];
         }
 
         if (_random.NextDouble() < _epsilon)
@@ -89,20 +87,6 @@ public class ReinforcedLearningAgent
 
         var qValues = _qTable[state];
         return Array.IndexOf(qValues, qValues.Max());
-    }
-
-    public void EndEpisodeAndTrain()
-    {
-        // Final reward step
-        if (!string.IsNullOrEmpty(_lastState))
-        {
-            double reward = CalculateReward();
-            _currentEpisodeBuffer.Add(Tuple.Create(_lastState, _lastAction, reward));
-        }
-
-        TrainMonteCarlo(_currentEpisodeBuffer);
-        _currentEpisodeBuffer.Clear();
-        _lastState = "";
     }
 
     private void TrainMonteCarlo(List<Tuple<string, int, double>> episode)

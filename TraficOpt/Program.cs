@@ -13,6 +13,8 @@ namespace TraficOpt
             Console.WriteLine("Initializing TraficOpt Simulation...");
             
             var engine = new CrossroadMap();
+            var agent = new ReinforcedLearningAgent();
+
             var visualizer = new TerminalVisualizer(engine, 20); // GridSize 20
 
             Console.WriteLine("Starting Training...");
@@ -35,9 +37,9 @@ namespace TraficOpt
                 
                 for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
-                    // 1. Simulation Step
-                    // We need access to internal step logic or duplicate it.
-                    // Ideally, SimulationEngine should have a 'Step()' method.
+                    var state = engine.GetCurrentState();
+
+                    var action = agent.GetAction(state);
                     engine.Step(); 
 
                     // 2. Render

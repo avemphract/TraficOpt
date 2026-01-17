@@ -22,44 +22,26 @@ public abstract class SimulationEngine
 
     protected abstract void InitializeEnvironment();
 
-    public void Train(int episodes)
+    public float Step()
     {
-        for (int e = 0; e < episodes; e++)
-        {
-            RunEpisode();
-            Console.WriteLine($"Episode {e} completed.");
-        }
-    }
+        SpawnRandomVehicle();
 
-    public void Step(ReinforcedLearningAgent agent)
-    {
-        if (_random.NextDouble() < 0.5) 
-        {
-            SpawnRandomVehicle();
-        }
-
-
-        agent.CurrentLightState = TrafficLights[0].State;
-        agent.Tick(DeltaTime);
-
-        // 3. Execute Agent Action if changed
-        if (Agent.ActionChanged)
-        {
-            if (Agent.CurrentAction == 1)
-            {
-                TrafficLights[0].Switch();
-                TrafficLights[1].Switch();
-            }
-            Agent.ActionChanged = false; 
-        }
-
-        // 4. Move Vehicles & Update Physics
         UpdateVehicles();
         
-        // 5. Update Lights (Timer)
-        foreach (var light in TrafficLights) light.Tick(DeltaTime);
-    }
+        foreach (var light in TrafficLights) 
+            light.Tick(DeltaTime);
 
+        int stoppedCount = 0;
+        foreach (var v in Vehicles)
+        {
+            if (v.Status == VehicleStatus.Stopping || v.Speed < 0.1f)
+            {
+                stoppedCount++;
+            }
+        }
+        return -stoppedCount;
+    }
+    /*
     public void RunEpisode()
     {
         // Reset Environment
@@ -76,6 +58,11 @@ public abstract class SimulationEngine
 
         // End of Episode - Train Agent
         Agent.EndEpisodeAndTrain();
+    }*/
+
+    public string GetCurrentState()
+    {
+        return string.Empty;
     }
 
     private void SpawnRandomVehicle()

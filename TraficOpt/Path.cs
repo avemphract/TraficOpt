@@ -2,7 +2,9 @@
 
 public class Path
 {
+    private static int IdGenerator = 0;
 
+    public int Id { get; } = IdGenerator++;
     public required List<GridNode> Nodes { get; init; }
     public required Dictionary<int,TraficLight> TraficLights { get; init; }
     public List<Vehicle> Vehicles { get; }

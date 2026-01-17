@@ -8,6 +8,8 @@ public abstract class SimulationEngine
     public List<TraficLight> TrafficLights { get; private set; } = new();
     public Dictionary<Tuple<int, int>, GridNode> Grid { get; private set; } = new();
     public List<Path> Paths { get; private set; } = new();
+    public List<Switcher> Switchers { get; private set; } = new();
+
 
     private Random _random = new Random();
     private const int MaxStepsPerEpisode = 1000;
@@ -29,7 +31,7 @@ public abstract class SimulationEngine
         }
     }
 
-    public void Step()
+    public void Step(ReinforcedLearningAgent agent)
     {
         if (_random.NextDouble() < 0.5) 
         {
@@ -37,8 +39,8 @@ public abstract class SimulationEngine
         }
 
 
-        Agent.CurrentLightState = TrafficLights[0].State;
-        Agent.Tick(DeltaTime);
+        agent.CurrentLightState = TrafficLights[0].State;
+        agent.Tick(DeltaTime);
 
         // 3. Execute Agent Action if changed
         if (Agent.ActionChanged)

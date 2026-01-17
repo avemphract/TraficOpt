@@ -12,7 +12,7 @@ namespace TraficOpt
         {
             Console.WriteLine("Initializing TraficOpt Simulation...");
             
-            var engine = new SimulationEngine();
+            var engine = new CrossroadMap();
             var visualizer = new TerminalVisualizer(engine, 20); // GridSize 20
 
             Console.WriteLine("Starting Training...");

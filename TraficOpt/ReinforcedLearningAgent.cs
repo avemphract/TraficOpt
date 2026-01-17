@@ -51,6 +51,8 @@ public class ReinforcedLearningAgent
     public void TrainMonteCarlo()
     {
         double G = 0;
+
+        episodeRecord.Reverse();
         foreach (var step in episodeRecord)
         {
             var reward = step.Reward;

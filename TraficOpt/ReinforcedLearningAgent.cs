@@ -17,6 +17,7 @@ public class ReinforcedLearningAgent
 
     // MC Episode Data
     private List<Tuple<string, int, double>> _currentEpisodeBuffer = new();
+    private List<(List<(Switcher Switcher, string State, PossibleAction Action)> State, double Reward)> episodeRecord = new();
     private string _lastState = "";
     private int _lastAction = 0;
 
@@ -42,10 +43,15 @@ public class ReinforcedLearningAgent
         return qValues.OrderBy(i => i.Value).First().Key;
     }
 
-    private void TrainMonteCarlo(List<(List<(Switcher Switcher,string State, PossibleAction Action)> State, double Reward)> episode)
+    public void AddRecord(List<(Switcher Switcher, string State, PossibleAction Action)> state, double reward)
+    {
+        episodeRecord.Add((state, reward));
+    }
+
+    public void TrainMonteCarlo()
     {
         double G = 0;
-        foreach (var step in episode)
+        foreach (var step in episodeRecord)
         {
             var reward = step.Reward;
             foreach (var item in step.State)
@@ -66,5 +72,6 @@ public class ReinforcedLearningAgent
                 _qTable[switcher][state][action] += _alpha * (G - _qTable[switcher][state][action]);
             }
         }
+        episodeRecord.Clear();
     }
 }

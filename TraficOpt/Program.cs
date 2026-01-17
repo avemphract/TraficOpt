@@ -34,23 +34,30 @@ namespace TraficOpt
                 engine.Vehicles.Clear();
                 engine.TrafficLights[0].State = LightState.Green;
                 engine.TrafficLights[1].State = LightState.Red;
-                
+
+                List<(Switcher Switcher, string State, PossibleAction Action)> stepRecord = engine.Switchers.Select(i => (Switcher: i, State: string.Empty, Action: PossibleAction.STAY)).ToList();
+
                 for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
-                    foreach(var switcher in engine.Switchers)
+                    if (step % 6 == 0)
                     {
-                        var state = engine.GetCurrentState(switcher);
-                        var action = agent.GetAction(switcher, state);
-                        if(action == PossibleAction.SWITCH)
+                        foreach (var switcher in engine.Switchers)
                         {
-                            switcher.Switch();
+                            var state = engine.GetCurrentState(switcher);
+                            var action = agent.GetAction(switcher, state);
+                            if (action == PossibleAction.SWITCH)
+                            {
+                                switcher.Switch();
+                            }
+                            var record = stepRecord.First(i => i.Switcher == switcher);
+                            record.State = state;
+                            record.Action = action;
+
                         }
-
                     }
-                    engine.Step(); 
+                    var reward = engine.Step();
+                    agent.AddRecord(stepRecord, reward);
 
-
-                    
 
                     // 2. Render
                     visualizer.Render(e, step);
@@ -58,8 +65,7 @@ namespace TraficOpt
                     // 3. Delay for visual
                     await Task.Delay(50); 
                 }
-                
-                engine.Agent.EndEpisodeAndTrain();
+                agent.TrainMonteCarlo();
             }
         }
     }

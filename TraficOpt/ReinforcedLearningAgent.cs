@@ -4,8 +4,10 @@ public class ReinforcedLearningAgent
 {
     public required List<Switcher> Switchers { get; set; }
 
+
+    private Random _random;
     // Q-Learning / MC Data
-    private Dictionary<Switcher, Dictionary<string, double[]>> _qTable = new();
+    private Dictionary<Switcher, Dictionary<string, (double stay, double change)>> _qTable = new();
 
     // Hyperparameters
     private double _epsilon = 1.0; 
@@ -69,24 +71,24 @@ public class ReinforcedLearningAgent
         _lastAction = action;
     }
 
-    public int GetAction(Switcher switcher, string state)
+    public PossibleAction GetAction(Switcher switcher, string state)
     {
         if (!_qTable.ContainsKey(switcher))
         {
-            _qTable[switcher] = new Dictionary<string, double[]>();
+            _qTable[switcher] = new Dictionary<string, (double stay, double change)>();
         }
         if (!_qTable[switcher].ContainsKey(state))
         {
-            _qTable[switcher][state] = new double[actionCount];
+            _qTable[switcher][state] = (stay: 1, change: 0);
         }
 
         if (_random.NextDouble() < _epsilon)
         {
-            return _random.Next(actionCount);
+            return Enum.GetValues<PossibleAction>()[_random.Next(2)];
         }
 
-        var qValues = _qTable[state];
-        return Array.IndexOf(qValues, qValues.Max());
+        var qValues = _qTable[switcher][state];
+        return qValues.stay > qValues.change ? PossibleAction.STAY : PossibleAction.SWITCH;
     }
 
     private void TrainMonteCarlo(List<Tuple<string, int, double>> episode)

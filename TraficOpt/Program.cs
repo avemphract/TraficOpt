@@ -37,10 +37,20 @@ namespace TraficOpt
                 
                 for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
-                    var state = engine.GetCurrentState();
+                    foreach(var switcher in engine.Switchers)
+                    {
+                        var state = engine.GetCurrentState(switcher);
+                        var action = agent.GetAction(switcher, state);
+                        if(action == PossibleAction.SWITCH)
+                        {
+                            switcher.Switch();
+                        }
 
-                    var action = agent.GetAction(state);
+                    }
                     engine.Step(); 
+
+
+                    
 
                     // 2. Render
                     visualizer.Render(e, step);

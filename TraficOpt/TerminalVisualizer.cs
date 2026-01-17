@@ -42,9 +42,9 @@ public class TerminalVisualizer
         foreach (var v in _engine.Vehicles)
         {
             int vx = (int)Math.Round(v.Position);
-            if (v.Path != null && vx >= 0 && vx < v.Path.Count)
+            if (v.Path != null && vx >= 0 && vx < v.Path.Nodes.Count)
             {
-                var node = v.Path[vx];
+                var node = v.Path.Nodes[vx];
                 char symbol = v.Status == VehicleStatus.Stopping ? 'X' : 'o';
                 buffer[node.X, node.Y] = symbol;
             }

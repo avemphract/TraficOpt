@@ -2,8 +2,7 @@
 
 public class ReinforcedLearningAgent
 {
-    // Internal Knowledge Base
-    private Dictionary<Tuple<int, int>, GridNode> _environment = new();
+    public SimulationEngine SimulationEngine { get; set; } = new CrossroadMap();
     public List<Vehicle> VehicleList { get; set; } = new();
 
     // Q-Learning / MC Data
@@ -13,6 +12,7 @@ public class ReinforcedLearningAgent
     // State & Decision tracking
     public int CurrentAction { get; private set; } = 0; // 0: Keep, 1: Switch
     public bool ActionChanged { get; set; } = false;
+    public LightState CurrentLightState { get; set; } // Input from Environment
 
     // Hyperparameters
     private double _epsilon = 1.0; 
@@ -29,13 +29,6 @@ public class ReinforcedLearningAgent
     private List<Tuple<string, int, double>> _currentEpisodeBuffer = new();
     private string _lastState = "";
     private int _lastAction = 0;
-
-    public void Add(int x, int y)
-    {
-        // Agent builds its own map of the world
-        var node = new GridNode { X = x, Y = y };
-        _environment[Tuple.Create(x, y)] = node;
-    }
 
     public void Tick(float deltaTime)
     {
@@ -85,34 +78,69 @@ public class ReinforcedLearningAgent
 
     private string CalculateState()
     {
-        // Agent analyzes the VehicleList relative to its known Environment
-        int waitingHorizontal = 0;
-        int waitingVertical = 0;
-        
-        // Assuming we control the center intersection. 
-        // We need to find the center from our internal map or assume logic.
-        // For simplicity, we assume the map is populated and 20x20.
-        int mid = 10; 
+        // 1. Initialize "Road Grids"
+        // We use 3 segments per approach to represent Position.
+        // Index 0: Near Light (0-3 units)
+        // Index 1: Mid Approach (3-6 units)
+        // Index 2: Far Approach (6-9 units)
+        // Value: Max Speed in that segment (0 to 5)
+        int[] hRoad = new int[] { 0, 0, 0 };
+        int[] vRoad = new int[] { 0, 0, 0 };
+
+        int mid = 10;
+        float maxDist = 9.0f; 
 
         foreach (var v in VehicleList)
         {
-            if (v.Status == VehicleStatus.Stopping || v.Speed < 0.5f)
+            // 2. Calculate Distance to Center
+            // We only care about incoming traffic
+            // Find current index
+            int idx = (int)v.Position;
+            if (idx < 0 || idx >= v.Path.Count) continue;
+
+            GridNode currentNode = v.Path[idx];
+            float dist = Math.Abs(currentNode.X - mid) + Math.Abs(currentNode.Y - mid);
+
+            // Ignore cars moving away from intersection or too far
+            if (dist > maxDist) continue;
+
+            // 3. Map Distance to Segment Index (Position)
+            // Dist 0-3 -> Seg 0
+            // Dist 3-6 -> Seg 1
+            // Dist 6-9 -> Seg 2
+            int segmentIdx = (int)(dist / 3.0f);
+            if (segmentIdx > 2) segmentIdx = 2; // Clamp
+
+            // 4. Determine Speed Value
+            int speedVal = (int)Math.Round(v.Speed);
+            if (speedVal > 5) speedVal = 5; // Cap at 5
+
+            // 5. Fill the Grid
+            bool isHorizontal = (v.Path[0].Y == mid);
+            
+            if (isHorizontal)
             {
-                // Check if vehicle is on a known horizontal road
-                if (v.Path != null && v.Path.Count > 0)
-                {
-                    // Heuristic: If Y is mid, it's horizontal
-                    if (v.Path[0].Y == mid) waitingHorizontal++;
-                    else waitingVertical++;
-                }
+                // We track the MAX speed in a segment (e.g., if a car is stopped, 0, but another is flying, 5)
+                // Actually, for traffic logic, seeing a STOPPED car is most critical.
+                // However, user asked for "Set Speed". Let's store the MAX speed to detect incoming flow,
+                // BUT if there is a stopped car (Speed 0), that's a special blockage.
+                // Let's stick to strict Max Speed for now as requested. 
+                // Wait, if I have a stopped car (0) and no other car, Max is 0. 
+                // If I have a fast car (5), Max is 5. This works.
+                if (speedVal > hRoad[segmentIdx]) hRoad[segmentIdx] = speedVal;
+            }
+            else
+            {
+                if (speedVal > vRoad[segmentIdx]) vRoad[segmentIdx] = speedVal;
             }
         }
 
-        string hState = waitingHorizontal > 2 ? "High" : "Low";
-        string vState = waitingVertical > 2 ? "High" : "Low";
-        // Note: The agent doesn't intrinsically know the Light State unless we pass it, 
-        // but for now we'll stick to Traffic Density state.
-        return $"{hState}_{vState}"; 
+        // 6. Construct State String
+        // Format: "LightState_H[s0,s1,s2]_V[s0,s1,s2]"
+        string hStr = string.Join(",", hRoad);
+        string vStr = string.Join(",", vRoad);
+
+        return $"{CurrentLightState}_H[{hStr}]_V[{vStr}]";
     }
 
     private double CalculateReward()

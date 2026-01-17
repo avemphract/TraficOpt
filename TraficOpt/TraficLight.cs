@@ -3,21 +3,29 @@ namespace TraficOpt;
 public enum LightState
 {
     Red,
+    Yellow,
     Green
+}
+
+public enum Orientation
+{
+    Horizontal,
+    Vertical
 }
 
 public class TraficLight
 {
-    public GridNode Location { get; set; }
+    private static int NEXT_ID = 0;
+    public required GridNode Location { get; set; }
+    public required int Position { get; set; }
     public LightState State { get; set; }
-    public float Timer { get; set; } // Time spent in current state
-    public int Id { get; set; }
+    public float Timer { get; set; }
+    public int Id { get; private set; }
 
-    public TraficLight(int id, GridNode location)
+    public TraficLight()
     {
-        Id = id;
-        Location = location;
-        State = LightState.Red; // Default
+        Id = NEXT_ID++;
+        State = LightState.Red;
         Timer = 0;
     }
 

@@ -10,7 +10,7 @@ public class Vehicle
     public VehicleStatus Status { get; set; }
     public float Speed { get; set; }
     public float Position { get; set; }
-    public IReadOnlyList<GridNode> Path { get; set; } = new List<GridNode>();
+    public required Path Path { get; init; }
 
     public void Tick(float deltaTime)
     {

@@ -38,7 +38,7 @@ public class Vehicle
 
     public float StoppingDistance()
     {
-        return (Speed / Acceleration) * (Speed / 2);
+        return (Speed / Acceleration) * (Speed);
     }
 }
 

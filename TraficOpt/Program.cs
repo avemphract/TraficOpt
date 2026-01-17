@@ -24,11 +24,12 @@ namespace TraficOpt
             {
                 engine.ResetEngine();
 
-                List<(Switcher Switcher, string State, PossibleAction Action)> stepRecord = engine.Switchers.Select(i => (Switcher: i, State: string.Empty, Action: PossibleAction.STAY)).ToList();
+                // Track the most recent state and action for each switcher
+                var currentStates = engine.Switchers.ToDictionary(s => s, s => (State: "Init", Action: PossibleAction.STAY));
 
                 for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
-                    if (step % 6 == 0)
+                    if (step % 500 == 0)
                     {
                         foreach (var switcher in engine.Switchers)
                         {
@@ -38,14 +39,15 @@ namespace TraficOpt
                             {
                                 switcher.Switch();
                             }
-                            var record = stepRecord.First(i => i.Switcher == switcher);
-                            record.State = state;
-                            record.Action = action;
-
+                            currentStates[switcher] = (state, action);
                         }
                     }
+                    
                     var reward = engine.Step();
-                    agent.AddRecord(stepRecord, reward);
+                    
+                    // Create a snapshot of current switcher data to store in history
+                    var snapshot = currentStates.Select(kvp => (Switcher: kvp.Key, kvp.Value.State, kvp.Value.Action)).ToList();
+                    agent.AddRecord(snapshot, reward);
 
 
                     // 2. Render

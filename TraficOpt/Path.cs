@@ -31,13 +31,15 @@ public class Path
         Vehicles = new List<Vehicle>();
     }
 
-    public TraficLight NextLight(Vehicle vehicle)
+    public TraficLight? NextLight(Vehicle vehicle)
     {
-        var vehiclePosition = vehicle.Position;
+        var nextLightEntry = TraficLights
+            .Where(i => i.Key > vehicle.Position)
+            .OrderBy(i => i.Key)
+            .Cast<KeyValuePair<int, TraficLight>?>()
+            .FirstOrDefault();
 
-        var nextLight = TraficLights.Where(i => i.Key > vehicle.Position).FirstOrDefault()?.Value;
-
-        return nextLight;
+        return nextLightEntry?.Value;
     }
 
     public Vehicle? NextVehicle(Vehicle vehicle)

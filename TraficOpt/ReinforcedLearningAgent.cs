@@ -40,7 +40,7 @@ public class ReinforcedLearningAgent
         }
 
         var qValues = _qTable[switcher][state];
-        return qValues.OrderBy(i => i.Value).First().Key;
+        return qValues.OrderByDescending(i => i.Value).First().Key;
     }
 
     public void AddRecord(List<(Switcher Switcher, string State, PossibleAction Action)> state, double reward)
@@ -51,18 +51,19 @@ public class ReinforcedLearningAgent
     public void TrainMonteCarlo()
     {
         double G = 0;
-
-        episodeRecord.Reverse();
-        foreach (var step in episodeRecord)
+        // Iterate backwards from the end of the episode to calculate future returns
+        for (int i = episodeRecord.Count - 1; i >= 0; i--)
         {
-            var reward = step.Reward;
+            var step = episodeRecord[i];
+            
+            // Accumulate reward: G = current_reward + (gamma * future_return)
+            G = step.Reward + (_gamma * G);
+
             foreach (var item in step.State)
             {
                 var switcher = item.Switcher;
                 var state = item.State;
                 var action = item.Action;
-
-                G = _gamma * G + reward;
 
                 if (!_qTable[switcher].ContainsKey(state))
                 {
@@ -71,9 +72,16 @@ public class ReinforcedLearningAgent
                         .ToDictionary();
                 }
 
+                // Incremental update: Q = Q + alpha * (Target - Q)
                 _qTable[switcher][state][action] += _alpha * (G - _qTable[switcher][state][action]);
             }
         }
         episodeRecord.Clear();
+
+        // Epsilon Decay: Reduce exploration over time
+        if (_epsilon > _minEpsilon)
+        {
+            _epsilon *= 0.95; // Decay significantly after each episode
+        }
     }
 }

@@ -12,7 +12,7 @@ public abstract class SimulationEngine
 
 
     private Random _random = new Random();
-    private const float DeltaTime = 0.5f;
+    private const float DeltaTime = 0.2f;
 
     public SimulationEngine()
     {
@@ -23,6 +23,10 @@ public abstract class SimulationEngine
     public virtual void ResetEngine()
     {
         Vehicles.Clear();
+        foreach (var path in Paths)
+        {
+            path.Vehicles.Clear();
+        }
     }
     public float Step()
     {
@@ -50,14 +54,14 @@ public abstract class SimulationEngine
     {
         foreach (var path in Paths)
         {
-            if(_random.NextDouble() < 0.5)
+            if(_random.NextDouble() < 0.1)
             {
                 var vehicle = new Vehicle
                 {
                     Position = 0,
                     Speed = 0,
-                    MaxSpeed = 3.0f,
-                    Acceleration = 2.0f,
+                    MaxSpeed = 1.0f,
+                    Acceleration = 4.0f,
                     Width = 1.0f,
                     Status = VehicleStatus.Forward,
                     Path = path
@@ -70,16 +74,17 @@ public abstract class SimulationEngine
 
     private void UpdateVehicles()
     {
-        foreach (Vehicle v in Vehicles)
+        for (int i = Vehicles.Count - 1; i >= 0; i--)
         {
+            Vehicle v = Vehicles[i];
             if (v.Path == null)
             {
-                Vehicles.Remove(v);
+                Vehicles.RemoveAt(i);
                 continue;
             }
-            if ((int)v.Position == (v.Path.Nodes.Count - 1))
+            if ((int)v.Position >= (v.Path.Nodes.Count - 1))
             {
-                Vehicles.Remove(v);
+                Vehicles.RemoveAt(i);
                 v.Path.Vehicles.Remove(v);
                 continue;
             }
@@ -108,17 +113,34 @@ public abstract class SimulationEngine
             {
                 var distanceSqrt = Math.Pow(nextTraficLight.Position - v.Position, 2);
                 var stoppingDistanceSqrt = Math.Pow(v.StoppingDistance(), 2);
-                if(distanceSqrt < stoppingDistanceSqrt)
+                switch (nextTraficLight.State)
                 {
-                    v.Status = VehicleStatus.Forward;
-                }
-                else if(distanceSqrt < stoppingDistanceSqrt * 2)
-                {
-                    v.Status = VehicleStatus.Stopping;
-                }
-                else
-                {
-                    v.Status = VehicleStatus.Forward;
+                    case LightState.Red:
+                        if (distanceSqrt < stoppingDistanceSqrt)
+                            v.Status = VehicleStatus.Stopping;
+                        else
+                        {
+                            v.Status = VehicleStatus.Forward;
+                        }
+                        break;
+
+                    case LightState.Yellow:
+                        if (distanceSqrt < (stoppingDistanceSqrt))
+                        {
+                            v.Status = VehicleStatus.Forward;
+                        }
+                        else if (distanceSqrt < stoppingDistanceSqrt)
+                        {
+                            v.Status = VehicleStatus.Stopping;
+                        }
+                        else
+                        {
+                            v.Status = VehicleStatus.Forward;
+                        }
+                        break;
+                    case LightState.Green:
+                        v.Status = VehicleStatus.Forward;
+                        break;
                 }
             }
             else

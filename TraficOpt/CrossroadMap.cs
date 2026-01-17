@@ -13,7 +13,45 @@ public class CrossroadMap : SimulationEngine
 
     public override string GetCurrentState(Switcher switcher)
     {
-        throw new NotImplementedException();
+        // We will represent the state as: [Light1State]_H[seg0,seg1,seg2]_V[seg0,seg1,seg2]
+        // Each segment stores the max speed of vehicles in that zone.
+        int[] hRoad = new int[3];
+        int[] vRoad = new int[3];
+
+        FillRoadState(switcher.TraficLight1, hRoad);
+        FillRoadState(switcher.TraficLight2, vRoad);
+
+        string hStr = string.Join(",", hRoad);
+        string vStr = string.Join(",", vRoad);
+
+        return $"{switcher.TraficLight1.State}_H[{hStr}]_V[{vStr}]";
+    }
+
+    private void FillRoadState(TraficLight light, int[] segments)
+    {
+        if (light.Path == null) return;
+
+        foreach (var v in light.Path.Vehicles)
+        {
+            // Calculate distance to light
+            float dist = (float)light.Position - v.Position;
+
+            // Only care about vehicles approaching the light (Dist > 0)
+            if (dist <= 0 || dist > 12) continue;
+
+            // Map distance to 3 segments (0-4, 4-8, 8-12)
+            int segmentIdx = (int)(dist / 4.0f);
+            if (segmentIdx > 2) segmentIdx = 2;
+
+            int speedVal = (int)Math.Round(v.Speed);
+            if (speedVal > 5) speedVal = 5;
+
+            // Keep track of the max speed in this zone
+            if (speedVal > segments[segmentIdx])
+            {
+                segments[segmentIdx] = speedVal;
+            }
+        }
     }
 
     public override void ResetEngine()

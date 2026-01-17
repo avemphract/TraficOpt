@@ -3,7 +3,7 @@
 public class ReinforcedLearningAgent
 {
 
-    private Random _random;
+    private Random _random = new Random();
     // Q-Learning / MC Data
     private Dictionary<Switcher, Dictionary<string, Dictionary<PossibleAction, double>>> _qTable = new();
 

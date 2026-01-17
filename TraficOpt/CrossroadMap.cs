@@ -4,12 +4,27 @@ public class CrossroadMap : SimulationEngine
 {
     private const int GridSize = 20;
 
+    private TraficLight verticalLight;
     private Path verticalPath;
+
+
+    private TraficLight horizontalLight;
     private Path horizontalPath;
 
     public override string GetCurrentState(Switcher switcher)
     {
         throw new NotImplementedException();
+    }
+
+    public override void ResetEngine()
+    {
+        base.ResetEngine();
+        
+        verticalLight.Timer = 0;
+        verticalLight.State = LightState.Green;
+
+        horizontalLight.Timer = 0;
+        horizontalLight.State = LightState.Red;
     }
 
     protected override void InitializeEnvironment()
@@ -32,11 +47,13 @@ public class CrossroadMap : SimulationEngine
 
         var centerNode = Grid[Tuple.Create(GridSize / 2, GridSize / 2)];
 
-        var verticalLight = new TraficLight
+        verticalLight = new TraficLight
         {
             Location = centerNode,
             Position = GridSize / 2,
+            State = LightState.Green,
         };
+        TraficLights.Add(verticalLight);
         verticalPath = new Path
         {
             Nodes = verticalPathNodes,
@@ -48,12 +65,15 @@ public class CrossroadMap : SimulationEngine
                 }
             },
         };
+        Paths.Add(verticalPath);
 
-        var horizontalLight = new TraficLight
+        horizontalLight = new TraficLight
         {
             Location = centerNode,
             Position = GridSize / 2,
+            State = LightState.Red,
         };
+        TraficLights.Add(horizontalLight);
         horizontalPath = new Path
         {
             Nodes = horizontalPathNodes,
@@ -65,8 +85,6 @@ public class CrossroadMap : SimulationEngine
                 }
             },
         };
-
-        Paths.Add(verticalPath);
         Paths.Add(horizontalPath);
 
         Switchers.Add(new Switcher { TraficLight1 = horizontalLight, TraficLight2 = verticalLight });

@@ -5,7 +5,7 @@ namespace TraficOpt;
 public abstract class SimulationEngine
 {
     public List<Vehicle> Vehicles { get; private set; } = new();
-    public List<TraficLight> TrafficLights { get; private set; } = new();
+    public List<TraficLight> TraficLights { get; private set; } = new();
     public Dictionary<Tuple<int, int>, GridNode> Grid { get; private set; } = new();
     public List<Path> Paths { get; private set; } = new();
     public List<Switcher> Switchers { get; private set; } = new();
@@ -20,14 +20,17 @@ public abstract class SimulationEngine
     }
 
     protected abstract void InitializeEnvironment();
-
+    public virtual void ResetEngine()
+    {
+        Vehicles.Clear();
+    }
     public float Step()
     {
         SpawnRandomVehicle();
 
         UpdateVehicles();
         
-        foreach (var light in TrafficLights) 
+        foreach (var light in TraficLights) 
             light.Tick(DeltaTime);
 
         int stoppedCount = 0;

@@ -22,7 +22,7 @@ public class TerminalVisualizer
 
         sb.AppendLine($"--- TraficOpt Simulation ---".PadRight(40));
         sb.AppendLine($"Episode: {episode} | Step: {step}".PadRight(40));
-        sb.AppendLine($"Light State: H:{_engine.TrafficLights[0].State} | V:{_engine.TrafficLights[1].State}".PadRight(40));
+        sb.AppendLine($"Light State: H:{_engine.TraficLights[0].State} | V:{_engine.TraficLights[1].State}".PadRight(40));
         sb.AppendLine($"Vehicles: {_engine.Vehicles.Count}".PadRight(40));
         sb.AppendLine();
 

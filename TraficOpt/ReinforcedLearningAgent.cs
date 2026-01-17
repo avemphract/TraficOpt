@@ -8,6 +8,7 @@ public class ReinforcedLearningAgent
     private Dictionary<Switcher, Dictionary<string, Dictionary<PossibleAction, double>>> _qTable = new();
 
     // Hyperparameters
+    public double Epsilon { get => _epsilon; set => _epsilon = value; }
     private double _epsilon = 1.0; 
     private double _minEpsilon = 0.01;
     private readonly double _epsilonDecayRate = 0.9995;

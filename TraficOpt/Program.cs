@@ -54,10 +54,10 @@ namespace TraficOpt
                     if(step % 100 == 0)
                     {
                         // 2. Render
-                        visualizer.Render(e, step);
+                        //visualizer.Render(e, step);
 
                         // 3. Delay for visual
-                        await Task.Delay(50);
+                        //await Task.Delay(50);
                     }
                 }
                 agent.TrainMonteCarlo();
@@ -70,6 +70,41 @@ namespace TraficOpt
                 Console.WriteLine($"Episode {e}: Total: {totalEpisodeReward:F0} | Avg/Car: {averageRewardPerCar:F2} | Cars: {engine.TotalCarsSpawned}      ");
                 await Task.Delay(1000); // Pause to see the score
             }
+
+            // FINAL EXPLOITATION TEST
+            Console.Clear();
+            Console.WriteLine("--- STARTING FINAL EXPLOITATION TEST (Epsilon = 0) ---");
+            await Task.Delay(2000);
+            
+            agent.Epsilon = 0; // Pure exploitation
+            engine.ResetEngine();
+            double finalReward = 0;
+
+            for (int step = 0; step < 1000; step++) // Longer test run
+            {
+                if (step % 6 == 0)
+                {
+                    foreach (var switcher in engine.Switchers)
+                    {
+                        var state = engine.GetCurrentState(switcher);
+                        var action = agent.GetAction(switcher, state);
+                        if (action == PossibleAction.SWITCH) switcher.Switch();
+                    }
+                }
+                finalReward += engine.Step();
+                if (step % 100 == 0)
+                {
+                    // 2. Render
+                    visualizer.Render(999, step);
+
+                    // 3. Delay for visual
+                    await Task.Delay(50);
+                }
+            }
+
+            Console.SetCursorPosition(0, Console.WindowHeight - 2);
+            Console.WriteLine($"FINAL TEST COMPLETE. Avg/Car: {finalReward / engine.TotalCarsSpawned:F2}      ");
+            Console.ReadLine();
         }
     }
 }

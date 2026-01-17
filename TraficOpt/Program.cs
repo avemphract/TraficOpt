@@ -26,10 +26,11 @@ namespace TraficOpt
 
                 // Track the most recent state and action for each switcher
                 var currentStates = engine.Switchers.ToDictionary(s => s, s => (State: "Init", Action: PossibleAction.STAY));
+                double totalEpisodeReward = 0;
 
                 for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
-                    if (step % 500 == 0)
+                    if (step % 6 == 0)
                     {
                         foreach (var switcher in engine.Switchers)
                         {
@@ -44,19 +45,30 @@ namespace TraficOpt
                     }
                     
                     var reward = engine.Step();
+                    totalEpisodeReward += reward;
                     
                     // Create a snapshot of current switcher data to store in history
                     var snapshot = currentStates.Select(kvp => (Switcher: kvp.Key, kvp.Value.State, kvp.Value.Action)).ToList();
                     agent.AddRecord(snapshot, reward);
 
+                    if(step % 100 == 0)
+                    {
+                        // 2. Render
+                        visualizer.Render(e, step);
 
-                    // 2. Render
-                    visualizer.Render(e, step);
-                    
-                    // 3. Delay for visual
-                    await Task.Delay(50); 
+                        // 3. Delay for visual
+                        await Task.Delay(50);
+                    }
                 }
                 agent.TrainMonteCarlo();
+                
+                // Logging
+                double averageRewardPerCar = engine.TotalCarsSpawned > 0 ? totalEpisodeReward / engine.TotalCarsSpawned : 0;
+                double rewardPerStep = totalEpisodeReward / 500.0;
+
+                Console.SetCursorPosition(0, Console.WindowHeight - 2);
+                Console.WriteLine($"Episode {e}: Total: {totalEpisodeReward:F0} | Avg/Car: {averageRewardPerCar:F2} | Cars: {engine.TotalCarsSpawned}      ");
+                await Task.Delay(1000); // Pause to see the score
             }
         }
     }

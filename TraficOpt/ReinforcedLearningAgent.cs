@@ -10,13 +10,13 @@ public class ReinforcedLearningAgent
     // Hyperparameters
     private double _epsilon = 1.0; 
     private double _minEpsilon = 0.01;
-    private double _epsilonDecayRate = 0.9995;
+    private readonly double _epsilonDecayRate = 0.9995;
     private double _gamma = 0.9;
     private double _alpha = 0.1;
 
 
     // MC Episode Data
-    private List<Tuple<string, int, double>> _currentEpisodeBuffer = new();
+    private readonly List<Tuple<string, int, double>> _currentEpisodeBuffer = new();
     private List<(List<(Switcher Switcher, string State, PossibleAction Action)> State, double Reward)> episodeRecord = new();
     private string _lastState = "";
     private int _lastAction = 0;

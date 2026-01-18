@@ -8,73 +8,65 @@ public abstract class SimulationEngine
     public List<TraficLight> TraficLights { get; private set; } = new();
     public Dictionary<Tuple<int, int>, GridNode> Grid { get; private set; } = new();
     public List<Path> Paths { get; private set; } = new();
-        public List<Switcher> Switchers { get; private set; } = new();
+    public List<Switcher> Switchers { get; private set; } = new();
+    
+    public int TotalCarsSpawned { get; private set; } = 0;
+    
+    
+    private Random _random = new Random();
+    private const float DeltaTime = 0.25f;
+    
+    public SimulationEngine()
+    {
+        InitializeEnvironment();
+    }
+    
+    protected abstract void InitializeEnvironment();
+    public virtual void ResetEngine()
+    {
+        Vehicles.Clear();
+        TotalCarsSpawned = 0;
+        foreach (var path in Paths)
+        {
+            path.Vehicles.Clear();
+        }
+    }
+    public float Step()
+    {
+        SpawnRandomVehicle();
+    
+        UpdateVehicles();
         
-        public int TotalCarsSpawned { get; private set; } = 0;
+        foreach (var light in TraficLights) 
+            light.Tick(DeltaTime);
+
+        return CalculateReward();
+    }
+    public abstract float CalculateReward();
     
-    
-        private Random _random = new Random();
-        private const float DeltaTime = 0.5f;
-    
-        public SimulationEngine()
+    public abstract string GetCurrentState(Switcher switcher);
+    private void SpawnRandomVehicle()
+    {
+        foreach (var path in Paths)
         {
-            InitializeEnvironment();
-        }
-    
-        protected abstract void InitializeEnvironment();
-        public virtual void ResetEngine()
-        {
-            Vehicles.Clear();
-            TotalCarsSpawned = 0;
-            foreach (var path in Paths)
+            if(_random.NextDouble() < 0.1 && !path.Vehicles.Any(i => (int)i.Position == 0))
             {
-                path.Vehicles.Clear();
-            }
-        }
-        public float Step()
-        {
-            SpawnRandomVehicle();
-    
-            UpdateVehicles();
-            
-            foreach (var light in TraficLights) 
-                light.Tick(DeltaTime);
-    
-            int stoppedCount = 0;
-            foreach (var v in Vehicles)
-            {
-                if (v.Status == VehicleStatus.Stopping || v.Speed < 0.1f)
+                TotalCarsSpawned++;
+                var vehicle = new Vehicle
                 {
-                    stoppedCount++;
-                }
-            }
-            return -stoppedCount;
-        }
-    
-        public abstract string GetCurrentState(Switcher switcher);
-    
-        private void SpawnRandomVehicle()
-        {
-            foreach (var path in Paths)
-            {
-                if(_random.NextDouble() < 0.1)
-                {
-                    TotalCarsSpawned++;
-                    var vehicle = new Vehicle
-                    {
-                        Position = 0,
-                        Speed = 0,
-                        MaxSpeed = 3.0f,
-                        Acceleration = 2.0f,
-                        Width = 1.0f,
-                        Status = VehicleStatus.Forward,
-                        Path = path
-                    };
-                    Vehicles.Add(vehicle);
-                    path.Vehicles.Add(vehicle);
-                }
+                    Position = 0,
+                    Speed = 0,
+                    MaxSpeed = 3.0f,
+                    Acceleration = 2.0f,
+                    Width = 1.0f,
+                    Status = VehicleStatus.Forward,
+                    Path = path
+                };
+                Vehicles.Add(vehicle);
+                path.Vehicles.Add(vehicle);
             }
         }
+    }
     private void UpdateVehicles()
     {
         float minGap = 2.0f; // Minimum safety distance to keep
@@ -170,4 +162,3 @@ public abstract class SimulationEngine
 
 }
 
-            

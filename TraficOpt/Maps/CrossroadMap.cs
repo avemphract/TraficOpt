@@ -1,4 +1,4 @@
-﻿namespace TraficOpt;
+﻿namespace TraficOpt.Maps;
 
 public class CrossroadMap : SimulationEngine
 {
@@ -37,7 +37,7 @@ public class CrossroadMap : SimulationEngine
             float dist = (float)light.Position - v.Position;
 
             // Only care about vehicles approaching the light (Dist > 0)
-            if (dist <= 0 || dist > 12) continue;
+            if (dist <= 0 || light.Position > 12) continue;
 
             // Map distance to 3 segments (0-4, 4-8, 8-12)
             int segmentIdx = (int)(dist / 4.0f);
@@ -129,5 +129,16 @@ public class CrossroadMap : SimulationEngine
 
     }
 
-
+    public override float CalculateReward()
+    {
+        int stoppedCount = 0;
+        foreach (var v in Vehicles)
+        {
+            if (v.Status == VehicleStatus.Stopping || v.Speed < 0.1f)
+            {
+                stoppedCount++;
+            }
+        }
+        return -stoppedCount;
+    }
 }

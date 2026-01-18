@@ -49,15 +49,20 @@ public class ReinforcedLearningAgent
         episodeRecord.Add((state, reward));
     }
 
-    public void TrainMonteCarlo()
+    public int GetTotalPolicy()
+    {
+        return _qTable.Sum(i => i.Value.Sum(j => j.Value.Count));
+    }
+
+    public int TrainMonteCarlo()
     {
         double G = 0;
+        int policyChanges = 0;
+
         // Iterate backwards from the end of the episode to calculate future returns
         for (int i = episodeRecord.Count - 1; i >= 0; i--)
         {
             var step = episodeRecord[i];
-            
-            // Accumulate reward: G = current_reward + (gamma * future_return)
             G = step.Reward + (_gamma * G);
 
             foreach (var item in step.State)
@@ -73,16 +78,30 @@ public class ReinforcedLearningAgent
                         .ToDictionary();
                 }
 
-                // Incremental update: Q = Q + alpha * (Target - Q)
+                // 1. Determine "Best Action" BEFORE update
+                var oldBestAction = _qTable[switcher][state].OrderByDescending(kv => kv.Value).First().Key;
+
+                // 2. Update Q-Value
                 _qTable[switcher][state][action] += _alpha * (G - _qTable[switcher][state][action]);
+
+                // 3. Determine "Best Action" AFTER update
+                var newBestAction = _qTable[switcher][state].OrderByDescending(kv => kv.Value).First().Key;
+
+                // 4. Did the policy flip?
+                if (oldBestAction != newBestAction)
+                {
+                    policyChanges++;
+                }
             }
         }
         episodeRecord.Clear();
 
-        // Epsilon Decay: Reduce exploration over time
+        // Epsilon Decay
         if (_epsilon > _minEpsilon)
         {
-            _epsilon *= 0.95; // Decay significantly after each episode
+            _epsilon *= 0.95; 
         }
+
+        return policyChanges;
     }
 }

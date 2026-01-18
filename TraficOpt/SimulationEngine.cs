@@ -21,6 +21,8 @@ public abstract class SimulationEngine
     {
         InitializeEnvironment();
     }
+
+    public abstract string GetName();
     
     protected abstract void InitializeEnvironment();
     public virtual void ResetEngine()

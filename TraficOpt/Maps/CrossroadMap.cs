@@ -154,4 +154,9 @@ public class CrossroadMap : SimulationEngine
         }
         return -stoppedCount;
     }
+
+    public override string GetName()
+    {
+        return nameof(CrossroadMap);
+    }
 }

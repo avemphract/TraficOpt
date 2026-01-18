@@ -2,7 +2,6 @@
 
 public class CrossRoadTwoIntersectionMap : SimulationEngine
 {
-
     private const int GridSize = 20;
 
     private TraficLight verticalLight1;
@@ -215,5 +214,11 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
             }
         }
         return -stoppedCount;
+    }
+
+
+    public override string GetName()
+    {
+        return nameof(CrossRoadTwoIntersectionMap);
     }
 }

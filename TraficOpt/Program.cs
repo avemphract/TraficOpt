@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.SignalR;
 using TraficOpt.Maps;
+using ScottPlot;
 
 namespace TraficOpt
 {
@@ -21,7 +22,9 @@ namespace TraficOpt
 
             Console.WriteLine("Starting Training...");
             
-            int episodes = 1000;
+            List<double> rewardHistory = new List<double>();
+            
+            int episodes = 100;
             for (int e = 0; e < episodes; e++)
             {
                 engine.ResetEngine();
@@ -30,7 +33,7 @@ namespace TraficOpt
                 var currentStates = engine.Switchers.ToDictionary(s => s, s => (State: "Init", Action: PossibleAction.STAY));
                 double totalEpisodeReward = 0;
 
-                for (int step = 0; step < 1000; step++) // 500 steps per episode
+                for (int step = 0; step < 500; step++) // 500 steps per episode
                 {
                     if (step % (3 / SimulationEngine.DeltaTime + 1) == 0)
                     {
@@ -53,7 +56,7 @@ namespace TraficOpt
                     var snapshot = currentStates.Select(kvp => (Switcher: kvp.Key, kvp.Value.State, kvp.Value.Action)).ToList();
                     agent.AddRecord(snapshot, reward);
 
-                    if(step % 1000 == -1)
+                    if (step % 1000 == -1)
                     {
                         // 2. Render
                         visualizer.Render(e, step);
@@ -63,17 +66,41 @@ namespace TraficOpt
                     }
                 }
                 int policyChanges = agent.TrainMonteCarlo();
-
+                
                 // Logging
                 double averageRewardPerCar = engine.TotalCarsSpawned > 0 ? totalEpisodeReward / engine.TotalCarsSpawned : 0;
+                rewardHistory.Add(averageRewardPerCar);
                 if (e % 100 == 0)
                 {
 
                     Console.SetCursorPosition(0, Console.WindowHeight - 2);
                     Console.WriteLine($"Episode {e}: Total: {totalEpisodeReward:F0} | Avg/Car: {averageRewardPerCar:F2} | Cars: {engine.TotalCarsSpawned} | Policy Changes: {policyChanges}/{agent.GetTotalPolicy()}  ");
-                    await Task.Delay(1000); // Pause to see the score
+                    await Task.Delay(1000);
                 }
             }
+
+            // Export Data & Plot
+            string exportName = $"training_results_{engine.GetName()}";
+            File.WriteAllLines($"{exportName}.csv", rewardHistory.Select((r, i) => $"{i},{r}"));
+            Console.WriteLine("Training data saved to training_results.csv");
+            
+            // Generate Plot with ScottPlot
+            var plt = new Plot();
+            double[] xs = Enumerable.Range(0, rewardHistory.Count).Select(x => (double)x).ToArray();
+            double[] ys = rewardHistory.ToArray();
+            
+            plt.Add.Scatter(xs, ys);
+            plt.Title("Training Progress (Average Reward Per Car)");
+            plt.XLabel("Episode");
+            plt.YLabel("Avg Reward");
+            
+            // Save
+            string plotPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), $"{exportName}.png");
+            plt.SavePng(plotPath, 800, 600);
+            Console.WriteLine($"Plot saved to: {plotPath}");
+
+            Console.WriteLine("Press Enter to start Final Test...");
+            Console.ReadLine();
 
             // FINAL EXPLOITATION TEST
             Console.Clear();

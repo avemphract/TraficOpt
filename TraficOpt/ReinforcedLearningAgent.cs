@@ -3,7 +3,7 @@
 public class ReinforcedLearningAgent
 {
 
-    private Random _random = new Random();
+    private readonly Random _random = new Random();
     // Q-Learning / MC Data
     private Dictionary<Switcher, Dictionary<string, Dictionary<PossibleAction, double>>> _qTable = new();
 
@@ -13,7 +13,6 @@ public class ReinforcedLearningAgent
     private double _minEpsilon = 0.01;
     private double _gamma = 0.9;
     private double _alpha = 0.1;
-
 
     // MC Episode Data
     private List<(List<(Switcher Switcher, string State, PossibleAction Action)> State, double Reward)> episodeRecord = new();

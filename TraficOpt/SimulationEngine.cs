@@ -50,7 +50,7 @@ public abstract class SimulationEngine
     {
         foreach (var path in Paths)
         {
-            if(_random.NextDouble() < 0.3 && !path.Vehicles.Any(i => (int)i.Position == 0))
+            if(_random.NextDouble() < 0.1 && !path.Vehicles.Any(i => (int)i.Position == 0))
             {
                 TotalCarsSpawned++;
                 var vehicle = new Vehicle
@@ -111,40 +111,31 @@ public abstract class SimulationEngine
                 float dist = nextTraficLight.Position - v.Position;
                 distanceToObstacle = dist;
                 
-                // Determine if we *must* stop for this light
-                if (nextTraficLight.State == LightState.Red)
+                if (nextTraficLight.State == LightState.Red || nextTraficLight.State == LightState.TempRed)
                 {
-                    mustStopForObstacle = true;
+                    if(distanceToObstacle < 3)
+                        mustStopForObstacle = true;
                 }
                 else if (nextTraficLight.State == LightState.Yellow)
                 {
-                    // Yellow Dilemma: Stop if we can safely do so
-                    if (distanceToObstacle > v.StoppingDistance())
+                    // If we can stop, we MUST stop. 
+                    // No "too far to care" - start slowing down immediately.
+                    if (v.StoppingDistance() < distanceToObstacle && distanceToObstacle < 3)
                     {
-                        mustStopForObstacle = true;
+                        v.Status = VehicleStatus.Stopping;
+                        v.Tick(DeltaTime);
+                        continue; // Move to next vehicle
                     }
-                    else
-                    {
-                        mustStopForObstacle = false; // Point of no return -> Go
-                    }
-                }
-                else // Green
-                {
-                    mustStopForObstacle = false;
                 }
             }
 
             // 3. Apply Control Logic
             if (mustStopForObstacle)
             {
-                // We want to stop BEFORE hitting the minGap.
-                // Required Distance = StoppingDistance + minGap.
-                // If we are within this range, we brake.
                 float requiredDistance = v.StoppingDistance() + minGap;
                 
                 if (distanceToObstacle < requiredDistance)
                 {
-                    // Smooth braking: The physics engine will reduce speed over time.
                     v.Status = VehicleStatus.Stopping;
                 }
                 else
@@ -152,8 +143,9 @@ public abstract class SimulationEngine
                     v.Status = VehicleStatus.Forward;
                 }
             }
-            else
+            else if (v.Status != VehicleStatus.Stopping || !mustStopForObstacle) 
             {
+                // Only set to Forward if we aren't already stopping for a specific reason (like Yellow logic above)
                 v.Status = VehicleStatus.Forward;
             }
 

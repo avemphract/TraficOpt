@@ -13,6 +13,6 @@ public class Switcher
         var redLight = TraficLight1 == greenLight ? TraficLight2 : TraficLight1;
 
         greenLight.SetState(LightState.Yellow);
-        redLight.SetState(LightState.Green);
+        redLight.SetState(LightState.TempRed);
     }
 }

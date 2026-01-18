@@ -54,7 +54,7 @@ public class TerminalVisualizer
 
         foreach(var traficLight in _engine.TraficLights)
         {
-            buffer[traficLight.VisualLocation.X, traficLight.VisualLocation.Y] = traficLight.State switch { LightState.Red => 'R', LightState.Yellow => 'Y', LightState.Green => 'G'};
+            buffer[traficLight.VisualLocation.X, traficLight.VisualLocation.Y] = traficLight.State switch { LightState.Red => 'R', LightState.TempRed => 'R', LightState.Yellow => 'Y', LightState.Green => 'G'};
         }
 
         for (int y = 0; y < _gridSize; y++)

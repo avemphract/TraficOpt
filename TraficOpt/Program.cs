@@ -21,7 +21,7 @@ namespace TraficOpt
 
             Console.WriteLine("Starting Training...");
             
-            int episodes = 100;
+            int episodes = 1000;
             for (int e = 0; e < episodes; e++)
             {
                 engine.ResetEngine();
@@ -53,7 +53,7 @@ namespace TraficOpt
                     var snapshot = currentStates.Select(kvp => (Switcher: kvp.Key, kvp.Value.State, kvp.Value.Action)).ToList();
                     agent.AddRecord(snapshot, reward);
 
-                    if(step % 10000 == 0)
+                    if(step % 1000 == -1)
                     {
                         // 2. Render
                         visualizer.Render(e, step);

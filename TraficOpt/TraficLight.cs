@@ -3,6 +3,7 @@ namespace TraficOpt;
 public enum LightState
 {
     Red,
+    TempRed,
     Yellow,
     Green
 }
@@ -41,7 +42,11 @@ public class TraficLight
         Timer += deltaTime;
         if(Timer >= 3 && State == LightState.Yellow)
         {
-            State = LightState.Red;
+            SetState(LightState.Red);
+        }
+        if(Timer >= 3 && State == LightState.TempRed)
+        {
+            SetState(LightState.Green);
         }
     }
 }

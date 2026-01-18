@@ -18,40 +18,46 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
 
     public override string GetCurrentState(Switcher switcher)
     {
-        // We will represent the state as: [Light1State]_H[seg0,seg1,seg2]_V[seg0,seg1,seg2]
-        // Each segment stores the max speed of vehicles in that zone.
         int[] hRoad = new int[3];
         int[] vRoad = new int[3];
+        
+        int hQueue = 0;
+        int vQueue = 0;
 
-        FillRoadState(switcher.TraficLight1, hRoad);
-        FillRoadState(switcher.TraficLight2, vRoad);
+        FillRoadState(switcher.TraficLight1, hRoad, ref hQueue);
+        FillRoadState(switcher.TraficLight2, vRoad, ref vQueue);
 
         string hStr = string.Join(",", hRoad);
         string vStr = string.Join(",", vRoad);
+        
+        int hQLevel = hQueue > 6 ? 2 : (hQueue > 2 ? 1 : 0);
+        int vQLevel = vQueue > 6 ? 2 : (vQueue > 2 ? 1 : 0);
 
-        return $"{switcher.TraficLight1.State}_H[{hStr}]_V[{vStr}]";
+        return $"{switcher.TraficLight1.State}_H[{hStr}]_V[{vStr}]_Q[{hQLevel},{vQLevel}]";
     }
 
-    private void FillRoadState(TraficLight light, int[] segments)
+    private void FillRoadState(TraficLight light, int[] segments, ref int queueCount)
     {
         if (light.Path == null) return;
 
         foreach (var v in light.Path.Vehicles)
         {
-            // Calculate distance to light
             float dist = (float)light.Position - v.Position;
 
-            // Only care about vehicles approaching the light (Dist > 0)
-            if (dist <= 0 || light.Position > 12) continue;
+            if (dist <= 0) continue;
 
-            // Map distance to 3 segments (0-4, 4-8, 8-12)
+            if (dist > 8)
+            {
+                continue;
+            }
+            queueCount++;
+
             int segmentIdx = (int)(dist / 4.0f);
             if (segmentIdx > 2) segmentIdx = 2;
 
             int speedVal = (int)Math.Round(v.Speed);
             if (speedVal > 5) speedVal = 5;
 
-            // Keep track of the max speed in this zone
             if (speedVal > segments[segmentIdx])
             {
                 segments[segmentIdx] = speedVal;
@@ -86,13 +92,18 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
                 Grid[Tuple.Create(x, y)] = node;
             }
         }
+        
+        // 1. Horizontal Path (Y = GridSize / 2 = 10)
         var horizontalPathNodes = new List<GridNode>();
         for (int i = 0; i < GridSize; i++)
         {
             horizontalPathNodes.Add(Grid[Tuple.Create(i, GridSize / 2)]);
         }
 
+        // Intersection 1: X = GridSize / 3 = 6, Y = 10
         var intersectionGrid1 = Grid[Tuple.Create(GridSize / 3, GridSize / 2)];
+        
+        // Intersection 2: X = GridSize / 3 * 2 = 13, Y = 10
         var intersectionGrid2 = Grid[Tuple.Create(GridSize / 3 * 2, GridSize / 2)];
 
         horizontalLight1 = new TraficLight
@@ -106,7 +117,7 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
 
         horizontalLight2 = new TraficLight
         {
-            Location = intersectionGrid1,
+            Location = intersectionGrid2,
             VisualLocation = Grid[Tuple.Create(GridSize / 3 * 2 + 2, GridSize / 2 + 1)],
             Position = GridSize / 3 * 2,
             State = LightState.Red,
@@ -130,11 +141,16 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         };
         Paths.Add(horizontalPath);
 
+        // 2. Vertical Paths (Iterate Y)
         var verticalPathNodes1 = new List<GridNode>();
         var verticalPathNodes2 = new List<GridNode>();
+        
         for (int i = 0; i < GridSize; i++)
         {
+            // Vertical 1: X = 6
             verticalPathNodes1.Add(Grid[Tuple.Create(GridSize / 3, i)]);
+            
+            // Vertical 2: X = 13
             verticalPathNodes2.Add(Grid[Tuple.Create(GridSize / 3 * 2, i)]);
         }
 
@@ -165,7 +181,7 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         {
             Location = intersectionGrid2,
             VisualLocation = Grid[Tuple.Create(GridSize / 3 * 2 - 1, GridSize / 2 + 2)],
-            Position = GridSize / 2,
+            Position = GridSize / 2, // At Y=10
             State = LightState.Green,
         };
         TraficLights.Add(verticalLight2);

@@ -70,7 +70,7 @@ public abstract class SimulationEngine
     }
     private void UpdateVehicles()
     {
-        float minGap = 1.0f; // Minimum safety distance to keep
+        float minGap = 1.1f; // Minimum safety distance to keep
 
         for (int i = Vehicles.Count - 1; i >= 0; i--)
         {

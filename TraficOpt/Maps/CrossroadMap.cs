@@ -13,40 +13,51 @@ public class CrossroadMap : SimulationEngine
 
     public override string GetCurrentState(Switcher switcher)
     {
-        // We will represent the state as: [Light1State]_H[seg0,seg1,seg2]_V[seg0,seg1,seg2]
-        // Each segment stores the max speed of vehicles in that zone.
         int[] hRoad = new int[3];
         int[] vRoad = new int[3];
+        
+        // Track deep queues (cars beyond the detailed sensor range)
+        int hQueue = 0;
+        int vQueue = 0;
 
-        FillRoadState(switcher.TraficLight1, hRoad);
-        FillRoadState(switcher.TraficLight2, vRoad);
+        FillRoadState(switcher.TraficLight1, hRoad, ref hQueue);
+        FillRoadState(switcher.TraficLight2, vRoad, ref vQueue);
 
         string hStr = string.Join(",", hRoad);
         string vStr = string.Join(",", vRoad);
+        
+        // Discretize Queue: 0-2 -> 0, 3-6 -> 1, 7+ -> 2
+        int hQLevel = hQueue > 6 ? 2 : (hQueue > 2 ? 1 : 0);
+        int vQLevel = vQueue > 6 ? 2 : (vQueue > 2 ? 1 : 0);
 
-        return $"{switcher.TraficLight1.State}_H[{hStr}]_V[{vStr}]";
+        return $"{switcher.TraficLight1.State}_H[{hStr}]_V[{vStr}]_Q[{hQLevel},{vQLevel}]";
     }
 
-    private void FillRoadState(TraficLight light, int[] segments)
+    private void FillRoadState(TraficLight light, int[] segments, ref int queueCount)
     {
         if (light.Path == null) return;
 
         foreach (var v in light.Path.Vehicles)
         {
-            // Calculate distance to light
             float dist = (float)light.Position - v.Position;
 
-            // Only care about vehicles approaching the light (Dist > 0)
-            if (dist <= 0 || light.Position > 12) continue;
+            // Ignore cars that have passed the light
+            if (dist <= 0) continue;
+            // Deep Queue Detection: Cars beyond 12m
+            if (dist > 8)
+            {
+                continue;
+            }
+            queueCount++;
 
-            // Map distance to 3 segments (0-4, 4-8, 8-12)
+
+            // Detailed Sensor: 0-12m
             int segmentIdx = (int)(dist / 4.0f);
             if (segmentIdx > 2) segmentIdx = 2;
 
             int speedVal = (int)Math.Round(v.Speed);
             if (speedVal > 5) speedVal = 5;
 
-            // Keep track of the max speed in this zone
             if (speedVal > segments[segmentIdx])
             {
                 segments[segmentIdx] = speedVal;

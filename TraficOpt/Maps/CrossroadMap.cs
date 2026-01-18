@@ -88,6 +88,7 @@ public class CrossroadMap : SimulationEngine
         verticalLight = new TraficLight
         {
             Location = centerNode,
+            VisualLocation = Grid[Tuple.Create(GridSize / 2 - 1, GridSize / 2 - 3)],
             Position = GridSize / 2,
             State = LightState.Green,
         };
@@ -108,6 +109,7 @@ public class CrossroadMap : SimulationEngine
         horizontalLight = new TraficLight
         {
             Location = centerNode,
+            VisualLocation = Grid[Tuple.Create(GridSize / 2 - 3, GridSize / 2 + 1)],
             Position = GridSize / 2,
             State = LightState.Red,
         };

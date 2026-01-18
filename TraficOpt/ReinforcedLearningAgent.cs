@@ -11,16 +11,12 @@ public class ReinforcedLearningAgent
     public double Epsilon { get => _epsilon; set => _epsilon = value; }
     private double _epsilon = 1.0; 
     private double _minEpsilon = 0.01;
-    private readonly double _epsilonDecayRate = 0.9995;
     private double _gamma = 0.9;
     private double _alpha = 0.1;
 
 
     // MC Episode Data
-    private readonly List<Tuple<string, int, double>> _currentEpisodeBuffer = new();
     private List<(List<(Switcher Switcher, string State, PossibleAction Action)> State, double Reward)> episodeRecord = new();
-    private string _lastState = "";
-    private int _lastAction = 0;
 
     public PossibleAction GetAction(Switcher switcher, string state)
     {
@@ -70,7 +66,10 @@ public class ReinforcedLearningAgent
                 var switcher = item.Switcher;
                 var state = item.State;
                 var action = item.Action;
-
+                if (!_qTable.ContainsKey(switcher))
+                {
+                    _qTable[switcher] = new Dictionary<string, Dictionary<PossibleAction, double>>();
+                }
                 if (!_qTable[switcher].ContainsKey(state))
                 {
                     _qTable[switcher][state] = Enum.GetValues<PossibleAction>()

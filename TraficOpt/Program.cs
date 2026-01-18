@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.AspNetCore.SignalR;
+using TraficOpt.Maps;
 
 namespace TraficOpt
 {
@@ -12,6 +13,7 @@ namespace TraficOpt
         {
             Console.WriteLine("Initializing TraficOpt Simulation...");
             
+            //var engine = new CrossRoadTwoIntersectionMap();
             var engine = new CrossroadMap();
             var agent = new ReinforcedLearningAgent();
 
@@ -19,7 +21,7 @@ namespace TraficOpt
 
             Console.WriteLine("Starting Training...");
             
-            int episodes = 10000;
+            int episodes = 100;
             for (int e = 0; e < episodes; e++)
             {
                 engine.ResetEngine();
@@ -28,9 +30,9 @@ namespace TraficOpt
                 var currentStates = engine.Switchers.ToDictionary(s => s, s => (State: "Init", Action: PossibleAction.STAY));
                 double totalEpisodeReward = 0;
 
-                for (int step = 0; step < 500; step++) // 500 steps per episode
+                for (int step = 0; step < 1000; step++) // 500 steps per episode
                 {
-                    if (step % 6 == 0)
+                    if (step % (3 / SimulationEngine.DeltaTime + 1) == 0)
                     {
                         foreach (var switcher in engine.Switchers)
                         {
@@ -51,13 +53,13 @@ namespace TraficOpt
                     var snapshot = currentStates.Select(kvp => (Switcher: kvp.Key, kvp.Value.State, kvp.Value.Action)).ToList();
                     agent.AddRecord(snapshot, reward);
 
-                    if(step % 100 == 0)
+                    if(step % 10000 == 0)
                     {
                         // 2. Render
-                        //visualizer.Render(e, step);
+                        visualizer.Render(e, step);
 
                         // 3. Delay for visual
-                        //await Task.Delay(50);
+                        await Task.Delay(50);
                     }
                 }
                 int policyChanges = agent.TrainMonteCarlo();
@@ -86,7 +88,7 @@ namespace TraficOpt
 
             for (int step = 0; step < 1000; step++) // Longer test run
             {
-                if (step % 6 == 0)
+                if (step % (3 / SimulationEngine.DeltaTime + 1) == 0)
                 {
                     foreach (var switcher in engine.Switchers)
                     {

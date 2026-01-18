@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 
 namespace TraficOpt;
@@ -32,11 +33,12 @@ public class TerminalVisualizer
             for (int x = 0; x < _gridSize; x++)
                 buffer[x, y] = ' ';
 
-        int mid = _gridSize / 2;
-        for (int i = 0; i < _gridSize; i++)
+        foreach (var path in _engine.Paths)
         {
-            buffer[i, mid] = '.'; 
-            buffer[mid, i] = '.'; 
+            foreach (var grid in path.Nodes)
+            {
+                buffer[grid.X, grid.Y] = '.';
+            }
         }
 
         foreach (var v in _engine.Vehicles)
@@ -50,6 +52,11 @@ public class TerminalVisualizer
             }
         }
 
+        foreach(var traficLight in _engine.TraficLights)
+        {
+            buffer[traficLight.VisualLocation.X, traficLight.VisualLocation.Y] = traficLight.State switch { LightState.Red => 'R', LightState.Yellow => 'Y', LightState.Green => 'G'};
+        }
+
         for (int y = 0; y < _gridSize; y++)
         {
             for (int x = 0; x < _gridSize; x++)
@@ -57,7 +64,6 @@ public class TerminalVisualizer
                 char c = buffer[x, y];
                 if (c == 'X') Console.ForegroundColor = ConsoleColor.Red;
                 else if (c == 'o') Console.ForegroundColor = ConsoleColor.Yellow;
-                else if (x == mid && y == mid) Console.ForegroundColor = ConsoleColor.Cyan;
                 else Console.ForegroundColor = ConsoleColor.Gray;
 
                 sb.Append(c);

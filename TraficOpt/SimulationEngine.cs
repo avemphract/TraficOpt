@@ -4,6 +4,8 @@ namespace TraficOpt;
 
 public abstract class SimulationEngine
 {
+    public const float DeltaTime = 0.25f;
+
     public List<Vehicle> Vehicles { get; private set; } = new();
     public List<TraficLight> TraficLights { get; private set; } = new();
     public Dictionary<Tuple<int, int>, GridNode> Grid { get; private set; } = new();
@@ -14,7 +16,6 @@ public abstract class SimulationEngine
     
     
     private Random _random = new Random();
-    private const float DeltaTime = 0.25f;
     
     public SimulationEngine()
     {
@@ -49,7 +50,7 @@ public abstract class SimulationEngine
     {
         foreach (var path in Paths)
         {
-            if(_random.NextDouble() < 0.1 && !path.Vehicles.Any(i => (int)i.Position == 0))
+            if(_random.NextDouble() < 0.3 && !path.Vehicles.Any(i => (int)i.Position == 0))
             {
                 TotalCarsSpawned++;
                 var vehicle = new Vehicle
@@ -69,7 +70,7 @@ public abstract class SimulationEngine
     }
     private void UpdateVehicles()
     {
-        float minGap = 2.0f; // Minimum safety distance to keep
+        float minGap = 1.0f; // Minimum safety distance to keep
 
         for (int i = Vehicles.Count - 1; i >= 0; i--)
         {

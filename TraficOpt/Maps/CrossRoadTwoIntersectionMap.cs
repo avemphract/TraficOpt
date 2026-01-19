@@ -100,15 +100,15 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         }
 
         // Intersection 1: X = GridSize / 3 = 6, Y = 10
-        var intersectionGrid1 = Grid[Tuple.Create(GridSize / 3, GridSize / 2)];
+        var intersectionGrid1 = Grid[Tuple.Create(GridSize / 2, GridSize / 2)];
         
         // Intersection 2: X = GridSize / 3 * 2 = 13, Y = 10
-        var intersectionGrid2 = Grid[Tuple.Create(GridSize / 3 * 2, GridSize / 2)];
+        var intersectionGrid2 = Grid[Tuple.Create(GridSize / 4 * 3, GridSize / 2)];
 
         horizontalLight1 = new TraficLight
         {
             Location = intersectionGrid1,
-            VisualLocation = Grid[Tuple.Create(GridSize / 3 * 2 - 2, GridSize / 2 + 1)],
+            VisualLocation = Grid[Tuple.Create(GridSize / 2 - 2, GridSize / 2 + 1)],
             Position = GridSize / 3,
             State = LightState.Red,
         };
@@ -117,7 +117,7 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         horizontalLight2 = new TraficLight
         {
             Location = intersectionGrid2,
-            VisualLocation = Grid[Tuple.Create(GridSize / 3 * 2 + 2, GridSize / 2 + 1)],
+            VisualLocation = Grid[Tuple.Create(GridSize / 4 * 3 - 2, GridSize / 2 + 1)],
             Position = GridSize / 3 * 2,
             State = LightState.Red,
         };
@@ -147,17 +147,17 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         for (int i = 0; i < GridSize; i++)
         {
             // Vertical 1: X = 6
-            verticalPathNodes1.Add(Grid[Tuple.Create(GridSize / 3, i)]);
+            verticalPathNodes1.Add(Grid[Tuple.Create(GridSize / 2, i)]);
             
             // Vertical 2: X = 13
-            verticalPathNodes2.Add(Grid[Tuple.Create(GridSize / 3 * 2, i)]);
+            verticalPathNodes2.Add(Grid[Tuple.Create(GridSize / 4 * 3, i)]);
         }
 
 
         verticalLight1 = new TraficLight
         {
             Location = intersectionGrid1,
-            VisualLocation = Grid[Tuple.Create(GridSize / 3 - 1, GridSize / 2 + 2)],
+            VisualLocation = Grid[Tuple.Create(GridSize / 2 - 1, GridSize / 2 - 2)],
             Position = GridSize / 2,
             State = LightState.Green,
         };
@@ -179,7 +179,7 @@ public class CrossRoadTwoIntersectionMap : SimulationEngine
         verticalLight2 = new TraficLight
         {
             Location = intersectionGrid2,
-            VisualLocation = Grid[Tuple.Create(GridSize / 3 * 2 - 1, GridSize / 2 + 2)],
+            VisualLocation = Grid[Tuple.Create(GridSize / 4 * 3 - 1, GridSize / 2 - 2)],
             Position = GridSize / 2, // At Y=10
             State = LightState.Green,
         };

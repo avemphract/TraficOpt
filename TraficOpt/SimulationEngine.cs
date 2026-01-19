@@ -48,25 +48,58 @@ public abstract class SimulationEngine
     public abstract float CalculateReward();
     
     public abstract string GetCurrentState(Switcher switcher);
+    private Dictionary<Path, float> _pathSpawnTimers = new();
+    
+    // Config: Cars per minute approx.
+    // 3.0s interval = 20 cars/min per lane.
+    private float _baseSpawnInterval = 3.0f; 
+
     private void SpawnRandomVehicle()
     {
+        // Initialize timers if new
         foreach (var path in Paths)
         {
-            if(_random.NextDouble() < 0.1 && !path.Vehicles.Any(i => (int)i.Position == 0))
+            if (!_pathSpawnTimers.ContainsKey(path)) _pathSpawnTimers[path] = 0f;
+        }
+
+        foreach (var path in Paths)
+        {
+            _pathSpawnTimers[path] += DeltaTime;
+
+            // Check if ready to spawn
+            // We add a small random variation to the threshold each check effectively
+            // Or better: Check against a threshold.
+            
+            // Simple logic: Every ~3 seconds
+            // To add jitter: Target = 3.0 + random(-1, 1)
+            // But we need to store the target. 
+            // Simplest robust way: 
+            // if (Timer > 3.0) -> Spawn, Timer = random(-1, 1).
+            
+            if (_pathSpawnTimers[path] >= _baseSpawnInterval)
             {
-                TotalCarsSpawned++;
-                var vehicle = new Vehicle
+                // Ensure entrance is clear
+                if (!path.Vehicles.Any(i => (int)i.Position == 0))
                 {
-                    Position = 0,
-                    Speed = 0,
-                    MaxSpeed = 3.0f,
-                    Acceleration = 2.0f,
-                    Width = 1.0f,
-                    Status = VehicleStatus.Forward,
-                    Path = path
-                };
-                Vehicles.Add(vehicle);
-                path.Vehicles.Add(vehicle);
+                    TotalCarsSpawned++;
+                    var vehicle = new Vehicle
+                    {
+                        Position = 0,
+                        Speed = 0,
+                        MaxSpeed = 3.0f,
+                        Acceleration = 2.0f,
+                        Width = 1.0f,
+                        Status = VehicleStatus.Forward,
+                        Path = path
+                    };
+                    Vehicles.Add(vehicle);
+                    path.Vehicles.Add(vehicle);
+                    
+                    // Reset timer with randomness (jitter)
+                    // Timer becomes -1.0 to 1.0. 
+                    // So next spawn is in (3 - (-1..1)) = 2.0 to 4.0 seconds.
+                    _pathSpawnTimers[path] = (float)(_random.NextDouble() * 2.0 - 1.0); 
+                }
             }
         }
     }

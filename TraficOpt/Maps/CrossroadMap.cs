@@ -16,7 +16,6 @@ public class CrossroadMap : SimulationEngine
         int[] hRoad = new int[3];
         int[] vRoad = new int[3];
         
-        // Track deep queues (cars beyond the detailed sensor range)
         int hQueue = 0;
         int vQueue = 0;
 
@@ -41,17 +40,13 @@ public class CrossroadMap : SimulationEngine
         {
             float dist = (float)light.Position - v.Position;
 
-            // Ignore cars that have passed the light
             if (dist <= 0) continue;
-            // Deep Queue Detection: Cars beyond 12m
             if (dist > 8)
             {
                 continue;
             }
             queueCount++;
 
-
-            // Detailed Sensor: 0-12m
             int segmentIdx = (int)(dist / 4.0f);
             if (segmentIdx > 2) segmentIdx = 2;
 

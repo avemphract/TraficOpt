@@ -7,14 +7,12 @@ public class ReinforcedLearningAgent
     // Q-Learning / MC Data
     private Dictionary<Switcher, Dictionary<string, Dictionary<PossibleAction, double>>> _qTable = new();
 
-    // Hyperparameters
     public double Epsilon { get => _epsilon; set => _epsilon = value; }
     private double _epsilon = 1.0; 
     private double _minEpsilon = 0.01;
     private double _gamma = 0.9;
     private double _alpha = 0.1;
 
-    // MC Episode Data
     private List<(List<(Switcher Switcher, string State, PossibleAction Action)> State, double Reward)> episodeRecord = new();
 
     public PossibleAction GetAction(Switcher switcher, string state)
@@ -54,7 +52,6 @@ public class ReinforcedLearningAgent
         double G = 0;
         int policyChanges = 0;
 
-        // Iterate backwards from the end of the episode to calculate future returns
         for (int i = episodeRecord.Count - 1; i >= 0; i--)
         {
             var step = episodeRecord[i];
@@ -76,16 +73,12 @@ public class ReinforcedLearningAgent
                         .ToDictionary();
                 }
 
-                // 1. Determine "Best Action" BEFORE update
                 var oldBestAction = _qTable[switcher][state].OrderByDescending(kv => kv.Value).First().Key;
 
-                // 2. Update Q-Value
                 _qTable[switcher][state][action] += _alpha * (G - _qTable[switcher][state][action]);
 
-                // 3. Determine "Best Action" AFTER update
                 var newBestAction = _qTable[switcher][state].OrderByDescending(kv => kv.Value).First().Key;
 
-                // 4. Did the policy flip?
                 if (oldBestAction != newBestAction)
                 {
                     policyChanges++;
@@ -94,7 +87,6 @@ public class ReinforcedLearningAgent
         }
         episodeRecord.Clear();
 
-        // Epsilon Decay
         if (_epsilon > _minEpsilon)
         {
             _epsilon *= 0.95; 
